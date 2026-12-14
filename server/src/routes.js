@@ -26,7 +26,30 @@ router.get('/last-good', async (req, res) => {
 
 router.post('/', async (req, res) => {
   const { service, version, environment } = req.body ?? {};
-  const deployment = await Deployment.create({ service, version, environment });
+
+  // Validate service
+  if (!service || !service.trim()) {
+    return res.status(400).json({ message: 'Service is required' });
+  }
+  if (service.trim().length > 60) {
+    return res.status(400).json({ message: 'Service must be 60 characters or fewer' });
+  }
+
+  // Validate version
+  if (!version || !version.trim()) {
+    return res.status(400).json({ message: 'Version is required' });
+  }
+  if (version.trim().length > 30) {
+    return res.status(400).json({ message: 'Version must be 30 characters or fewer' });
+  }
+
+  // Validate environment
+  const validEnvironments = ['dev', 'staging', 'production'];
+  if (!environment || !validEnvironments.includes(environment)) {
+    return res.status(400).json({ message: 'Environment must be one of: dev, staging, production' });
+  }
+
+  const deployment = await Deployment.create({ service: service.trim(), version: version.trim(), environment });
   res.status(201).json(deployment);
 });
 
