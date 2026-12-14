@@ -8,6 +8,7 @@ export default function App() {
   const [lastGood, setLastGood] = useState([]);
   const [form, setForm] = useState(emptyForm);
   const [error, setError] = useState('');
+  const [filterEnv, setFilterEnv] = useState('all');
 
   async function load() {
     const [all, good] = await Promise.all([request(), request('/last-good')]);
@@ -72,13 +73,22 @@ export default function App() {
       </ul>
 
       <h2>History</h2>
+
+      <label htmlFor="filterEnv">Filter by environment:</label>
+      <select id="filterEnv" name="filterEnv" value={filterEnv} onChange={(event) => setFilterEnv(event.target.value)}>
+        <option value="all">All</option>
+        <option value="dev">dev</option>
+        <option value="staging">staging</option>
+        <option value="production">production</option>
+      </select>
+
       <div className="scroll">
         <table>
           <thead>
             <tr><th>Service</th><th>Version</th><th>Environment</th><th>Date</th><th>Status</th></tr>
           </thead>
           <tbody>
-            {deployments.map((deployment) => (
+            {(deployments.filter((d) => filterEnv === 'all' || d.environment === filterEnv)).map((deployment) => (
               <tr key={deployment._id}>
                 <td>{deployment.service}</td>
                 <td>{deployment.version}</td>
